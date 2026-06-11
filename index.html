@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Income Intensifier — The Concept Vault</title>
+
+  <!-- Perf: theme locked in before first paint to avoid a flash; tiny inline no-op-safe script -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("ii-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) { /* private mode: fall back to prefers-color-scheme */ }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <!-- Perf: JS is deferred and non-render-blocking; the page is fully readable without it -->
+  <script src="assets/js/app.js" defer></script>
+
+  <!-- Primary meta -->
+  <meta name="description" content="Income Intensifier is an AI-powered e-commerce concept: type a prompt and it trend-hunts, sizes up competitors, predicts a price, and spins up an AI-generated storefront — metered by a DSM Coins credit economy. The concept vault: pitch deck, trailer script, and ad playbook." />
+  <meta name="author" content="Waleed Ajmal" />
+  <meta name="keywords" content="AI ecommerce, passive income, AI storefront generator, trend analyzer, competitor analysis, price predictor, DSM Coins, product concept, pitch deck" />
+  <meta name="theme-color" content="#6d5efc" />
+  <link rel="canonical" href="https://waleedsworld.github.io/AI-project/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Income Intensifier — Concept Vault" />
+  <meta property="og:title" content="Income Intensifier — AI-Commerce Concept Vault" />
+  <meta property="og:description" content="A prompt in, an AI-generated storefront out — trend-hunting, competitor mapping, smart pricing, all metered by DSM Coins. Read the pitch deck, trailer script, and ad playbook." />
+  <meta property="og:url" content="https://waleedsworld.github.io/AI-project/" />
+  <meta property="og:image" content="https://waleedsworld.github.io/AI-project/assets/og-cover.svg" />
+  <meta property="og:image:alt" content="Income Intensifier — AI-Commerce Concept Vault" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Income Intensifier — AI-Commerce Concept Vault" />
+  <meta name="twitter:description" content="A prompt in, an AI-generated storefront out — trend-hunting, competitor mapping, smart pricing, all metered by DSM Coins." />
+  <meta name="twitter:image" content="https://waleedsworld.github.io/AI-project/assets/og-cover.svg" />
+  <meta name="twitter:image:alt" content="Income Intensifier — AI-Commerce Concept Vault" />
+
+  <!-- Icons / manifest -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- JSON-LD structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://waleedsworld.github.io/AI-project/#website",
+        "url": "https://waleedsworld.github.io/AI-project/",
+        "name": "Income Intensifier — Concept Vault",
+        "description": "Concept vault for Income Intensifier, an AI-powered e-commerce platform idea.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "CreativeWork",
+        "@id": "https://waleedsworld.github.io/AI-project/#concept",
+        "name": "Income Intensifier",
+        "alternateName": "The Income Intensifier Concept Vault",
+        "abstract": "An AI-powered e-commerce platform concept: prompt-driven trend analysis, competitor research, price prediction, and AI-generated storefronts, metered by a DSM Coins credit economy.",
+        "creator": { "@type": "Person", "name": "Waleed Ajmal" },
+        "keywords": "AI ecommerce, passive income, AI storefront generator, trend analyzer, DSM Coins",
+        "genre": "Product concept / pitch",
+        "creativeWorkStatus": "Concept",
+        "hasPart": [
+          { "@type": "CreativeWork", "name": "Product Vision — 24-slide pitch deck", "url": "https://github.com/waleedsworld/AI-project/blob/main/docs/product-vision.md" },
+          { "@type": "CreativeWork", "name": "Promo Video Script", "url": "https://github.com/waleedsworld/AI-project/blob/main/docs/promo-video-script.md" },
+          { "@type": "CreativeWork", "name": "Ad Design Notes", "url": "https://github.com/waleedsworld/AI-project/blob/main/docs/ad-design-notes.md" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- A11y: skip link is the first focusable element -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" role="banner">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Income Intensifier — concept vault, back to top">
+        <span class="brand-mark" aria-hidden="true">§</span>
+        <span class="brand-text">
+          <span class="brand-name">Income Intensifier</span>
+          <span class="brand-sub">The Concept Vault</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#pitch">The pitch</a></li>
+          <li><a href="#flow">How it works</a></li>
+          <li><a href="#tiers">Plans</a></li>
+          <li><a href="#coins">DSM Coins</a></li>
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        class="theme-toggle"
+        id="theme-toggle"
+        aria-pressed="false"
+        aria-label="Switch to dark theme"
+        hidden
+      >
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span class="theme-toggle-label">Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <span id="top"></span>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">A planning &amp; pitch archive — not an app</p>
+        <h1 id="hero-title" class="hero-title reveal">
+          Before the code, there was <em>a napkin.</em>
+        </h1>
+        <p class="hero-lede reveal">
+          Give it a prompt and it goes trend-hunting, sizes up the competition,
+          predicts a smart price, and spins up an AI-generated storefront — all
+          riding on a <strong>DSM&nbsp;Coins</strong> credit economy. This is the
+          thinking, cleaned up and kept for posterity.
+        </p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#flow">See how it works</a>
+          <a class="btn btn-ghost" href="#tiers">Jump to plans</a>
+        </div>
+
+        <dl class="hero-stats reveal" aria-label="At a glance">
+          <div class="stat">
+            <dt>Free</dt>
+            <dd>to start &amp; ship your first site</dd>
+          </div>
+          <div class="stat">
+            <dt>$130</dt>
+            <dd>Pro — 100 products, 5 sites</dd>
+          </div>
+          <div class="stat">
+            <dt>$500</dt>
+            <dd>Unlimited — everything, no caps</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- PITCH -->
+    <section id="pitch" class="band" aria-labelledby="pitch-title">
+      <div class="wrap">
+        <p class="kicker">01 — The idea in thirty seconds</p>
+        <h2 id="pitch-title">Passive income, but the AI does the heavy lifting.</h2>
+        <div class="prose reveal">
+          <p>
+            You type what you want to sell. From there the platform reads the
+            market, routes around the Amazon-sized giants, lands on a price, and
+            hands you a storefront that was designed — not templated. You only
+            pay for the fancy stuff, metered in coins, when you actually use it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOW -->
+    <section id="flow" class="band band-alt" aria-labelledby="flow-title">
+      <div class="wrap">
+        <p class="kicker">02 — The flow</p>
+        <h2 id="flow-title">From one prompt to a live storefront.</h2>
+        <ol class="flow" role="list">
+          <li class="flow-step reveal">
+            <span class="flow-num" aria-hidden="true">1</span>
+            <h3>It starts with a prompt</h3>
+            <p>You type what you want to sell. That single line kicks off everything downstream.</p>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num" aria-hidden="true">2</span>
+            <h3>Trend Analyzer</h3>
+            <p>Scours social media — YouTube, TikTok, the comments and all — to find what's genuinely hot.</p>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num" aria-hidden="true">3</span>
+            <h3>Competitor Analysis</h3>
+            <p>Maps your real rivals and deliberately routes around the giants you can't out-muscle.</p>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num" aria-hidden="true">4</span>
+            <h3>Price Predictor</h3>
+            <p>Turns trend and competitor data into a smart, defensible price point. Less guesswork.</p>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num" aria-hidden="true">5</span>
+            <h3>AI-generated storefront</h3>
+            <p>Picks the layout, colours, and SEO — Shopify or hand-coded HTML/CSS/JS/React.</p>
+          </li>
+          <li class="flow-step reveal">
+            <span class="flow-num" aria-hidden="true">6</span>
+            <h3>DSM Coins meter the extras</h3>
+            <p>Extra sites, SEO passes, marketing blasts — you pay only for what you use.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- TIERS -->
+    <section id="tiers" class="band" aria-labelledby="tiers-title">
+      <div class="wrap">
+        <p class="kicker">03 — Subscriptions</p>
+        <h2 id="tiers-title">Three plans. Start at zero.</h2>
+
+        <div class="tiers" role="list">
+          <article class="tier reveal" role="listitem" aria-labelledby="tier-free">
+            <header class="tier-head">
+              <h3 id="tier-free">Basic</h3>
+              <p class="tier-price"><span class="tier-amount">Free</span></p>
+            </header>
+            <ul class="tier-features">
+              <li><span class="feat-k">Products</span><span class="feat-v">10</span></li>
+              <li><span class="feat-k">Websites</span><span class="feat-v">1</span></li>
+              <li><span class="feat-k">SEO</span><span class="feat-v">None</span></li>
+              <li><span class="feat-k">Price prediction</span><span class="feat-v">Limited</span></li>
+              <li><span class="feat-k">AI credits / cycle</span><span class="feat-v">1 try</span></li>
+            </ul>
+          </article>
+
+          <article class="tier tier-featured reveal" role="listitem" aria-labelledby="tier-pro">
+            <p class="tier-badge">Recommended</p>
+            <header class="tier-head">
+              <h3 id="tier-pro">Pro</h3>
+              <p class="tier-price"><span class="tier-amount">$130</span></p>
+            </header>
+            <ul class="tier-features">
+              <li><span class="feat-k">Products</span><span class="feat-v">100</span></li>
+              <li><span class="feat-k">Websites</span><span class="feat-v">5</span></li>
+              <li><span class="feat-k">SEO</span><span class="feat-v">One-time included</span></li>
+              <li><span class="feat-k">Price prediction</span><span class="feat-v">50 uses</span></li>
+              <li><span class="feat-k">AI credits / cycle</span><span class="feat-v">50</span></li>
+            </ul>
+          </article>
+
+          <article class="tier reveal" role="listitem" aria-labelledby="tier-unl">
+            <header class="tier-head">
+              <h3 id="tier-unl">Unlimited</h3>
+              <p class="tier-price"><span class="tier-amount">$500</span></p>
+            </header>
+            <ul class="tier-features">
+              <li><span class="feat-k">Products</span><span class="feat-v">Unlimited</span></li>
+              <li><span class="feat-k">Websites</span><span class="feat-v">Unlimited</span></li>
+              <li><span class="feat-k">SEO</span><span class="feat-v">Unlimited</span></li>
+              <li><span class="feat-k">Price prediction</span><span class="feat-v">Unlimited</span></li>
+              <li><span class="feat-k">AI credits / cycle</span><span class="feat-v">Unlimited</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- COINS -->
+    <section id="coins" class="band band-alt" aria-labelledby="coins-title">
+      <div class="wrap">
+        <p class="kicker">04 — The DSM Coins economy</p>
+        <h2 id="coins-title">Pay for the fancy stuff, by the coin.</h2>
+        <p class="prose reveal">
+          Minimum purchase is <strong>$5</strong> for <strong>10 DSM Coins</strong>.
+          Everything metered below is priced à la carte, so the bill tracks the work.
+        </p>
+
+        <div class="table-scroll reveal" tabindex="0" role="region" aria-labelledby="coins-title">
+          <table class="coins-table">
+            <caption class="visually-hidden">DSM Coins price list, cost in coins per action</caption>
+            <thead>
+              <tr>
+                <th scope="col">Action</th>
+                <th scope="col" class="num">Cost (coins)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Trend Analyzer run</th><td class="num">60</td></tr>
+              <tr><th scope="row">Competitor Analysis</th><td class="num">1</td></tr>
+              <tr><th scope="row">Product Price Predictor (extra cycle)</th><td class="num">2</td></tr>
+              <tr><th scope="row">Website creation (beyond plan)</th><td class="num">20</td></tr>
+              <tr><th scope="row">Passive SEO</th><td class="num">90</td></tr>
+              <tr><th scope="row">One-time SEO refine</th><td class="num">10</td></tr>
+              <tr><th scope="row">Email marketing</th><td class="num">90</td></tr>
+              <tr><th scope="row">Call marketing (per call)</th><td class="num">2</td></tr>
+              <tr><th scope="row">SMS marketing (per SMS)</th><td class="num">0.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- READ MORE -->
+    <section class="band" aria-labelledby="read-title">
+      <div class="wrap">
+        <p class="kicker">Read the source</p>
+        <h2 id="read-title">The full napkin, in three documents.</h2>
+        <ul class="docs-list" role="list">
+          <li class="reveal">
+            <a href="docs/product-vision.md">
+              <span class="doc-name">Product Vision</span>
+              <span class="doc-desc">A 24-slide pitch deck as presenter notes — the full product story and the economics behind it.</span>
+            </a>
+          </li>
+          <li class="reveal">
+            <a href="docs/promo-video-script.md">
+              <span class="doc-name">Promo Video Script</span>
+              <span class="doc-desc">A scene-by-scene, timed (~2:30) launch-trailer narration — how the pitch sounds out loud.</span>
+            </a>
+          </li>
+          <li class="reveal">
+            <a href="docs/ad-design-notes.md">
+              <span class="doc-name">Ad Design Notes</span>
+              <span class="doc-desc">A motion-graphics playbook — the visual principles the ads should follow.</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="wrap footer-inner">
+      <p class="footer-note">
+        Personal concept work by <strong>Waleed Ajmal</strong>. Ideas are free to
+        browse — please don't lift the whole pitch wholesale.
+      </p>
+      <p class="footer-meta">
+        Early-stage concept archive · No live app yet · Built as a
+        zero-dependency, accessible static page.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
