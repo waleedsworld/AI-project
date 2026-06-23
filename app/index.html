@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Income Intensifier — DSM Coins Cost Planner</title>
+<meta name="description" content="Interactive planner for the Income Intensifier DSM Coins credit economy: pick a plan, model your usage, see the real monthly cost." />
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0b1020;
+    --panel: #141a2e;
+    --panel-2: #1b2440;
+    --line: #26304f;
+    --ink: #eaf0ff;
+    --ink-dim: #9aa7c7;
+    --ink-faint: #6b779a;
+    --accent: #ffd24a;
+    --accent-2: #7c5cff;
+    --accent-3: #21d4a8;
+    --danger: #ff6b7d;
+    --radius: 16px;
+    --shadow: 0 20px 60px -30px rgba(0,0,0,.7);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f6fd;
+      --panel: #ffffff;
+      --panel-2: #f3f5fc;
+      --line: #e2e7f4;
+      --ink: #131a2e;
+      --ink-dim: #55608a;
+      --ink-faint: #8a93b5;
+      --accent: #b8860b;
+      --accent-2: #6b4bff;
+      --accent-3: #12a884;
+      --danger: #d63a52;
+      --shadow: 0 20px 50px -34px rgba(30,40,90,.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 12% -10%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, color-mix(in srgb, var(--accent-3) 16%, transparent), transparent 55%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 72px; }
+
+  header.hero { margin-bottom: 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+    padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.08; margin: 16px 0 8px; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+  .lede { color: var(--ink-dim); max-width: 62ch; font-size: 16px; }
+
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card .card-h { padding: 18px 20px 4px; }
+  .card .card-h h2 { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+  .card .card-b { padding: 14px 20px 20px; }
+
+  /* Plan selector */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .plans { grid-template-columns: 1fr; } }
+  .plan {
+    cursor: pointer; text-align: left; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel-2) 60%, transparent);
+    border-radius: 12px; padding: 12px 12px 13px; transition: .16s ease;
+    display: flex; flex-direction: column; gap: 2px; position: relative;
+  }
+  .plan:hover { border-color: color-mix(in srgb, var(--accent-2) 55%, var(--line)); transform: translateY(-1px); }
+  .plan.active {
+    border-color: var(--accent-2);
+    box-shadow: inset 0 0 0 1px var(--accent-2), 0 8px 24px -16px var(--accent-2);
+    background: color-mix(in srgb, var(--accent-2) 12%, var(--panel-2));
+  }
+  .plan .pn { font-weight: 700; font-size: 14px; }
+  .plan .pp { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .plan .pp small { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+  .plan .pmeta { font-size: 11.5px; color: var(--ink-dim); margin-top: 4px; }
+
+  /* Usage rows */
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+    padding: 11px 2px; border-top: 1px solid var(--line);
+  }
+  .row:first-child { border-top: none; }
+  .row .meta .rl { font-weight: 600; }
+  .row .meta .rc { font-size: 12px; color: var(--ink-faint); }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+  .stepper button {
+    width: 32px; height: 34px; border: 0; background: transparent; color: var(--ink);
+    font-size: 18px; cursor: pointer; line-height: 1; transition: background .12s;
+  }
+  .stepper button:hover { background: color-mix(in srgb, var(--accent-2) 22%, transparent); }
+  .stepper input {
+    width: 56px; height: 34px; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+    background: transparent; color: var(--ink); text-align: center; font-size: 14px; font-weight: 600;
+    -moz-appearance: textfield;
+  }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
+  .chip {
+    font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-dim); transition: .14s;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--accent-2); }
+  .link-btn { background: none; border: none; color: var(--ink-faint); cursor: pointer; font-size: 12px; text-decoration: underline; padding: 0; }
+
+  /* Summary (sticky) */
+  .summary { position: sticky; top: 18px; }
+  .totalbox { text-align: center; padding: 18px 16px 8px; }
+  .totalbox .tt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+  .totalbox .tv { font-size: 46px; font-weight: 850; letter-spacing: -.03em; line-height: 1; margin: 8px 0 2px; }
+  .totalbox .tv .cur { color: var(--ink-faint); font-size: 22px; font-weight: 700; vertical-align: super; }
+  .totalbox .tsub { color: var(--ink-dim); font-size: 13px; }
+
+  .brk { list-style: none; margin: 8px 0 0; padding: 14px 4px 4px; border-top: 1px dashed var(--line); }
+  .brk li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; }
+  .brk li .k { color: var(--ink-dim); }
+  .brk li .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .brk li.pos .v { color: var(--accent-3); }
+  .brk li.big { font-size: 16px; font-weight: 700; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; }
+  .brk li.big .v { color: var(--accent); }
+
+  .coinpill {
+    display: inline-flex; align-items: center; gap: 7px; margin: 4px auto 0;
+    font-size: 12.5px; color: var(--ink-dim); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+  .empty { color: var(--ink-faint); font-size: 13px; text-align: center; padding: 8px 0 4px; }
+  .foot { margin-top: 26px; color: var(--ink-faint); font-size: 12.5px; text-align: center; }
+  .foot a { color: var(--ink-dim); }
+  details.detail { margin-top: 16px; }
+  details.detail summary { cursor: pointer; color: var(--ink-dim); font-size: 13px; font-weight: 600; }
+  .li-detail { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  .li-detail th, .li-detail td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  .li-detail th:first-child, .li-detail td:first-child { text-align: left; }
+  .li-detail th { color: var(--ink-faint); font-weight: 600; }
+  .li-detail td.note { color: var(--accent-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">DSM Coins · Cost Planner</span>
+    <h1>What will <span>Income Intensifier</span> actually cost you?</h1>
+    <p class="lede">Pick a plan, dial in the AI actions you expect to run this cycle, and this planner turns the DSM&nbsp;Coins economy into a real dollar figure — allowances, credit offsets, coin top-ups and all.</p>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: inputs -->
+    <div class="stack">
+      <section class="card" style="margin-bottom:22px">
+        <div class="card-h"><h2>1 · Choose your plan</h2></div>
+        <div class="card-b"><div class="plans" id="plans"></div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>2 · Model your monthly usage</h2></div>
+        <div class="card-b">
+          <div class="presets" id="presets">
+            <span style="font-size:12px;color:var(--ink-faint);align-self:center;margin-right:2px">Quick start:</span>
+            <button class="chip" data-preset="starter">🌱 First store</button>
+            <button class="chip" data-preset="growth">📈 Growth month</button>
+            <button class="chip" data-preset="agency">🚀 Agency scale</button>
+            <button class="link-btn" id="reset" style="align-self:center;margin-left:auto">Reset all</button>
+          </div>
+          <div class="rows" id="rows"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: summary -->
+    <aside class="summary">
+      <section class="card">
+        <div class="totalbox">
+          <div class="tt">Estimated cost this cycle</div>
+          <div class="tv"><span class="cur">$</span><span id="total">0</span></div>
+          <div class="tsub" id="totalsub">Free plan · no coins needed</div>
+          <div class="coinpill"><span class="dot"></span><span id="coinnote">0 DSM Coins used</span></div>
+        </div>
+        <div class="card-b">
+          <ul class="brk" id="brk"></ul>
+          <div class="empty" id="empty">Add some usage on the left to see the breakdown.</div>
+          <details class="detail" id="detailWrap">
+            <summary>Per-action detail</summary>
+            <div style="overflow-x:auto"><table class="li-detail" id="liTable"></table></div>
+          </details>
+        </div>
+      </section>
+      <p class="foot">Coins sell in $5 / 10-coin bundles ($0.50 each).<br/>Model based on <a href="../docs/product-vision.md">docs/product-vision.md</a> · not a live billing quote.</p>
+    </aside>
+  </div>
+</div>
+
+<script type="module">
+  import { PLANS, ACTION_CATALOG, estimate } from './pricing.js';
+
+  const fmt = (n) => (Number.isInteger(n) ? n.toString() : n.toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fmtCoins = (n) => (Number.isInteger(n) ? n.toString() : n.toFixed(1));
+
+  const state = {
+    plan: 'free',
+    usage: Object.fromEntries(Object.keys(ACTION_CATALOG).map((k) => [k, 0])),
+  };
+
+  // --- shareable quote links: hydrate state from ?plan=&usage=key:qty,... ---
+  function loadFromUrl() {
+    const q = new URLSearchParams(location.search);
+    const p = q.get('plan');
+    if (p && PLANS[p]) state.plan = p;
+    const u = q.get('usage');
+    if (u) u.split(',').forEach((pair) => {
+      const [k, v] = pair.split(':');
+      if (k in state.usage) state.usage[k] = Math.max(0, Math.floor(Number(v)) || 0);
+    });
+  }
+  function writeToUrl() {
+    const q = new URLSearchParams();
+    q.set('plan', state.plan);
+    const used = Object.entries(state.usage).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`);
+    if (used.length) q.set('usage', used.join(','));
+    history.replaceState(null, '', used.length || state.plan !== 'free' ? `?${q}` : location.pathname);
+  }
+  loadFromUrl();
+
+  const PRESETS = {
+    starter: { trendAnalyzer: 1, competitorAnalysis: 3, pricePredictor: 2, oneTimeSeo: 1 },
+    growth: { trendAnalyzer: 2, competitorAnalysis: 8, pricePredictor: 10, extraWebsite: 2, passiveSeo: 1, emailMarketing: 1, smsMarketing: 200 },
+    agency: { trendAnalyzer: 6, competitorAnalysis: 40, pricePredictor: 30, extraWebsite: 8, passiveSeo: 3, oneTimeSeo: 4, emailMarketing: 4, callMarketing: 120, smsMarketing: 1500 },
+  };
+
+  // --- render plan cards ---
+  const plansEl = document.getElementById('plans');
+  Object.values(PLANS).forEach((p) => {
+    const b = document.createElement('button');
+    b.className = 'plan' + (p.id === state.plan ? ' active' : '');
+    b.dataset.plan = p.id;
+    const price = p.price === 0 ? '<span class="pp">Free</span>' : `<span class="pp"><small>$</small>${p.price}<small>/cycle</small></span>`;
+    const meta = p.unlimited
+      ? 'Everything unlimited — no coins ever needed'
+      : (p.creditAllowance > 0
+          ? `${p.creditAllowance} credits + ${p.includedWebsites} sites included`
+          : `${p.includedWebsites} site · pay-as-you-go coins`);
+    b.innerHTML = `<span class="pn">${p.label}</span>${price}<span class="pmeta">${meta}</span>`;
+    b.addEventListener('click', () => { state.plan = p.id; syncPlans(); render(); });
+    plansEl.appendChild(b);
+  });
+  function syncPlans() {
+    [...plansEl.children].forEach((c) => c.classList.toggle('active', c.dataset.plan === state.plan));
+  }
+
+  // --- render usage rows ---
+  const rowsEl = document.getElementById('rows');
+  Object.entries(ACTION_CATALOG).forEach(([key, spec]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <div class="meta">
+        <div class="rl">${spec.label}</div>
+        <div class="rc">${fmtCoins(spec.coins)} coin${spec.coins === 1 ? '' : 's'} / ${spec.unit}</div>
+      </div>
+      <div class="stepper">
+        <button aria-label="decrease ${spec.label}" data-act="dec">−</button>
+        <input type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="${spec.label} quantity" />
+        <button aria-label="increase ${spec.label}" data-act="inc">+</button>
+      </div>`;
+    const input = row.querySelector('input');
+    const step = (spec.unit === 'SMS' || spec.unit === 'call') ? 10 : 1;
+    const commit = (v) => { state.usage[key] = Math.max(0, Math.floor(v) || 0); input.value = state.usage[key]; render(); };
+    row.querySelector('[data-act="dec"]').addEventListener('click', () => commit(state.usage[key] - step));
+    row.querySelector('[data-act="inc"]').addEventListener('click', () => commit(state.usage[key] + step));
+    input.addEventListener('input', () => commit(Number(input.value)));
+    row.dataset.key = key;
+    rowsEl.appendChild(row);
+  });
+
+  function applyUsageToInputs() {
+    [...rowsEl.children].forEach((r) => { r.querySelector('input').value = state.usage[r.dataset.key]; });
+  }
+
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      Object.keys(state.usage).forEach((k) => (state.usage[k] = 0));
+      Object.assign(state.usage, PRESETS[btn.dataset.preset]);
+      applyUsageToInputs(); render();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    Object.keys(state.usage).forEach((k) => (state.usage[k] = 0));
+    applyUsageToInputs(); render();
+  });
+
+  // --- render summary ---
+  const el = (id) => document.getElementById(id);
+  function render() {
+    writeToUrl();
+    const r = estimate(state.plan, state.usage);
+    el('total').textContent = fmt(r.totalCost);
+
+    const anyUsage = r.lineItems.length > 0;
+    el('empty').style.display = anyUsage ? 'none' : 'block';
+    el('detailWrap').style.display = anyUsage ? 'block' : 'none';
+
+    el('coinnote').textContent = `${fmtCoins(r.grossCoins)} DSM Coins of billable usage`;
+    if (r.plan.unlimited) el('totalsub').textContent = 'Unlimited plan · every action included';
+    else if (r.totalCost === r.planPrice && r.planPrice === 0) el('totalsub').textContent = 'Free plan · no coins needed';
+    else if (r.bundles === 0) el('totalsub').textContent = 'Fully covered by plan allowances';
+    else el('totalsub').textContent = `${r.plan.label} plan + ${r.bundles} coin bundle${r.bundles === 1 ? '' : 's'}`;
+
+    const brk = el('brk');
+    brk.innerHTML = '';
+    const li = (k, v, cls = '') => {
+      const e = document.createElement('li');
+      if (cls) e.className = cls;
+      e.innerHTML = `<span class="k">${k}</span><span class="v">${v}</span>`;
+      brk.appendChild(e);
+    };
+    li('Plan subscription', r.planPrice === 0 ? 'Free' : `$${fmt(r.planPrice)}`);
+    if (anyUsage) {
+      li('Billable usage', `${fmtCoins(r.grossCoins)} coins`);
+      if (r.creditsApplied > 0) li('Plan credits applied', `− ${fmtCoins(r.creditsApplied)} coins`, 'pos');
+      if (r.coinsToBuy > 0) {
+        li('Coins to buy', `${fmtCoins(r.coinsPurchased)} (${r.bundles}×10)`);
+        if (r.leftoverCoins > 0) li('Left in wallet', `${fmtCoins(r.leftoverCoins)} coins`);
+        li('Coin top-up', `$${fmt(r.topUpCost)}`);
+      } else if (!r.plan.unlimited) {
+        li('Coin top-up', '$0 — covered');
+      }
+    }
+    li('Total this cycle', `$${fmt(r.totalCost)}`, 'big');
+
+    // per-action detail table
+    const t = el('liTable');
+    t.innerHTML = '<tr><th>Action</th><th>Qty</th><th>Coins</th><th>Billable</th></tr>' +
+      r.lineItems.map((x) => `<tr><td>${x.label}${x.note ? ` · <span class="note-inline" style="color:var(--accent-3)">${x.note}</span>` : ''}</td><td>${fmtCoins(x.qty)}</td><td>${fmtCoins(x.coins)}</td><td>${fmtCoins(x.billable)}</td></tr>`).join('');
+  }
+
+  // hydrate any state loaded from the URL into the controls, then paint.
+  syncPlans();
+  applyUsageToInputs();
+  render();
+</script>
+</body>
+</html>

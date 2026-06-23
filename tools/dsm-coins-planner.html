@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DSM Coins Budget Planner — Income Intensifier</title>
+<meta name="description" content="An interactive calculator that turns Income Intensifier's DSM Coins pricing into a live monthly budget with a subscription-tier recommendation." />
+<style>
+  :root{
+    --bg:#0b0f1a; --bg-2:#111827; --panel:#151d2e; --panel-2:#1b2740;
+    --ink:#eef2ff; --muted:#93a0bd; --line:#26304a;
+    --coin:#f5c542; --coin-2:#e0982a;
+    --accent:#6ea8fe; --accent-2:#8b7bff; --good:#43d9a3; --warn:#ff7a90;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(139,123,255,.22), transparent 60%),
+      radial-gradient(900px 600px at 108% 6%, rgba(110,168,254,.20), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 72px}
+  header.hero{margin-bottom:26px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.02);
+  }
+  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--coin);box-shadow:0 0 12px var(--coin)}
+  h1{font-size:clamp(26px,4.6vw,40px);line-height:1.08;margin:16px 0 8px;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--coin),var(--accent) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;margin:0}
+  .grid{display:grid;grid-template-columns:1.55fr .95fr;gap:22px;margin-top:26px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .card h2{font-size:15px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .rows{padding:6px 8px 12px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 12px;border-radius:12px}
+  .row+.row{border-top:1px solid rgba(255,255,255,.04)}
+  .row:hover{background:rgba(255,255,255,.025)}
+  .svc{min-width:0}
+  .svc .name{font-weight:600}
+  .svc .meta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--coin);
+    background:rgba(245,197,66,.10);border:1px solid rgba(245,197,66,.28);border-radius:999px;padding:2px 8px;font-size:12px}
+  .stepper{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel-2)}
+  .stepper button{all:unset;cursor:pointer;width:34px;height:36px;text-align:center;color:var(--ink);font-size:18px;line-height:36px;user-select:none}
+  .stepper button:hover{background:rgba(110,168,254,.18)}
+  .stepper button:active{transform:translateY(1px)}
+  .stepper input{all:unset;width:52px;height:36px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .row.active{background:rgba(110,168,254,.06)}
+  .lineamt{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:96px;text-align:right}
+  .lineamt b{color:var(--ink)}
+
+  /* summary */
+  aside{position:sticky;top:18px;display:flex;flex-direction:column;gap:18px}
+  .totals{padding:20px}
+  .bigcoins{display:flex;align-items:baseline;gap:10px}
+  .coinnum{font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+    background:linear-gradient(90deg,var(--coin),var(--coin-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .coinlbl{color:var(--muted);font-size:14px;font-weight:600}
+  .usd{margin-top:6px;color:var(--ink);font-size:18px}
+  .usd b{color:var(--good)}
+  .subnote{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .bar{height:10px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin:16px 0 6px;border:1px solid var(--line);display:flex}
+  .bar span{height:100%;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
+
+  .rec{padding:18px 20px}
+  .rec h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  .tier{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel-2)}
+  .tier.win{border-color:rgba(67,217,163,.55);box-shadow:0 0 0 1px rgba(67,217,163,.25),0 10px 30px rgba(67,217,163,.10)}
+  .tier .badge{font-size:22px}
+  .tier .tname{font-weight:800}
+  .tier .tdesc{font-size:12.5px;color:var(--muted)}
+  .tier .tprice{margin-left:auto;font-weight:800;font-size:18px;color:var(--ink);white-space:nowrap}
+  .verdict{margin-top:12px;font-size:13.5px;color:var(--ink);background:rgba(110,168,254,.08);border:1px solid rgba(110,168,254,.25);border-radius:12px;padding:11px 13px}
+  .verdict b{color:var(--accent)}
+
+  .actions{display:flex;gap:10px;margin-top:4px}
+  .btn{all:unset;cursor:pointer;text-align:center;flex:1;padding:11px 14px;border-radius:11px;font-weight:700;font-size:13.5px;border:1px solid var(--line);color:var(--ink);background:var(--panel-2)}
+  .btn:hover{background:rgba(255,255,255,.05)}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border-color:transparent}
+  .btn.primary:hover{filter:brightness(1.06)}
+
+  footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
+  footer a{color:var(--accent);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--good);color:#04231a;font-weight:700;padding:10px 16px;border-radius:999px;transition:.28s;pointer-events:none;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .cat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:14px 20px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker"><span class="dot"></span> Income Intensifier · DSM Coins</span>
+    <h1>DSM&nbsp;Coins <span class="grad">Budget Planner</span></h1>
+    <p class="lede">The pitch deck lists what every AI action costs in DSM Coins — but not what <em>your</em> month adds up to. Dial in how often you'll run each engine and watch the coins, the dollars, and the smart subscription tier work themselves out. <strong>10 coins = $5</strong> (that's $0.50 a coin).</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Services">
+      <h2>Plan your month</h2>
+      <div id="rows" class="rows"><!-- injected --></div>
+    </section>
+
+    <aside>
+      <section class="card totals" aria-live="polite">
+        <div class="bigcoins">
+          <span id="totalCoins" class="coinnum">0</span>
+          <span class="coinlbl">DSM Coins / month</span>
+        </div>
+        <div class="usd">≈ <b id="totalUsd">$0.00</b> in coins <span class="subnote" id="coinsBuy"></span></div>
+        <div class="bar" id="bar"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="card rec" aria-live="polite">
+        <h3>Recommended path</h3>
+        <div id="tiers"></div>
+        <div class="verdict" id="verdict"></div>
+        <div class="actions">
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+          <button class="btn primary" id="copyBtn" type="button">Copy summary</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    Rates pulled straight from <code>docs/product-vision.md</code> (slides 11–24). A planning aid for the
+    <strong>Income Intensifier</strong> concept — figures are illustrative. Concept by Waleed Ajmal.
+  </footer>
+</div>
+<div class="toast" id="toast">Summary copied to clipboard</div>
+
+<script>
+// --- Pricing model, transcribed from the pitch deck (DSM Coins) ---
+const COIN_USD = 0.50; // $5 buys 10 coins
+const SERVICES = [
+  {cat:"Research", id:"trend",   name:"Trend Analyzer run",        coin:60,  unit:"per run",   note:"scours social + comments", def:1, color:"#6ea8fe"},
+  {cat:"Research", id:"comp",    name:"Competitor Analysis",       coin:1,   unit:"per run",   note:"maps your real rivals",     def:5, color:"#8b7bff"},
+  {cat:"Research", id:"price",   name:"Price Predictor (extra)",   coin:2,   unit:"per cycle", note:"beyond plan allowance",     def:3, color:"#5ad1e0"},
+  {cat:"Build",    id:"web",     name:"Extra Website",             coin:20,  unit:"per site",  note:"beyond your plan",          def:0, color:"#43d9a3"},
+  {cat:"SEO",      id:"seopass", name:"Passive SEO",               coin:90,  unit:"per pass",  note:"ongoing visibility",        def:0, color:"#f5c542"},
+  {cat:"SEO",      id:"seoone",  name:"One-Time SEO Refine",       coin:10,  unit:"each",      note:"quick tune-up",             def:1, color:"#e0982a"},
+  {cat:"Marketing",id:"email",   name:"Email Marketing",           coin:90,  unit:"per blast", note:"targeted campaign",         def:0, color:"#ff9f68"},
+  {cat:"Marketing",id:"call",    name:"Call Marketing",            coin:2,   unit:"per call",  note:"outbound calls",            def:0, color:"#ff7a90"},
+  {cat:"Marketing",id:"sms",     name:"SMS Marketing",             coin:0.5, unit:"per SMS",   note:"reach customers",           def:0, color:"#c06cf0"},
+];
+
+const TIERS = [
+  {id:"free", badge:"🌱", name:"Basic (Free)",   price:0,   priceLbl:"$0",   desc:"1 web · 10 products · 1 AI try"},
+  {id:"pro",  badge:"⚡", name:"Pro",            price:130, priceLbl:"$130", desc:"5 web · 100 products · 50 AI credits + 1 SEO"},
+  {id:"unl",  badge:"👑", name:"Unlimited",      price:500, priceLbl:"$500", desc:"Everything unlimited, no metering"},
+];
+
+const state = {};
+SERVICES.forEach(s => state[s.id] = s.def);
+
+const fmt = n => (Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
+const usd = n => "$"+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// --- Build the service rows ---
+const rowsEl = document.getElementById("rows");
+let lastCat = null;
+SERVICES.forEach(s => {
+  if(s.cat !== lastCat){
+    const c = document.createElement("div");
+    c.className = "cat"; c.textContent = s.cat;
+    rowsEl.appendChild(c); lastCat = s.cat;
+  }
+  const row = document.createElement("div");
+  row.className = "row"; row.dataset.id = s.id;
+  row.innerHTML = `
+    <div class="svc">
+      <div class="name">${s.name}</div>
+      <div class="meta"><span class="pill">◈ ${fmt(s.coin)}</span> ${s.unit} · ${s.note}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="lineamt" data-line="${s.id}"></div>
+      <div class="stepper" role="group" aria-label="${s.name} quantity">
+        <button type="button" data-act="dec" data-id="${s.id}" aria-label="decrease">–</button>
+        <input type="number" min="0" step="1" value="${s.def}" data-input="${s.id}" aria-label="${s.name} count" />
+        <button type="button" data-act="inc" data-id="${s.id}" aria-label="increase">+</button>
+      </div>
+    </div>`;
+  rowsEl.appendChild(row);
+});
+
+// --- Recompute + render ---
+function compute(){
+  let totalCoins = 0; const parts = [];
+  SERVICES.forEach(s => {
+    const q = Math.max(0, state[s.id]||0);
+    const coins = q * s.coin;
+    totalCoins += coins;
+    if(coins>0) parts.push({id:s.id,name:s.name,coins,color:s.color,q,unitCoin:s.coin});
+    const line = document.querySelector(`[data-line="${s.id}"]`);
+    line.innerHTML = q>0 ? `<b>${fmt(coins)}</b> ◈` : "—";
+    document.querySelector(`.row[data-id="${s.id}"]`).classList.toggle("active", q>0);
+  });
+  const totalUsdCoins = totalCoins * COIN_USD;
+
+  document.getElementById("totalCoins").textContent = fmt(totalCoins);
+  document.getElementById("totalUsd").textContent = usd(totalUsdCoins);
+  const coinsToBuy = Math.ceil(totalCoins/10)*10;
+  document.getElementById("coinsBuy").textContent =
+    totalCoins>0 ? `· buy in packs of 10 → ${fmt(coinsToBuy)} coins (${usd(coinsToBuy*COIN_USD)})` : "";
+
+  // stacked bar
+  const bar = document.getElementById("bar"); const legend = document.getElementById("legend");
+  bar.innerHTML = ""; legend.innerHTML = "";
+  if(totalCoins>0){
+    parts.sort((a,b)=>b.coins-a.coins).forEach(p=>{
+      const seg = document.createElement("span");
+      seg.style.width = (p.coins/totalCoins*100)+"%";
+      seg.style.background = p.color;
+      seg.title = `${p.name}: ${fmt(p.coins)} coins`;
+      bar.appendChild(seg);
+    });
+    parts.slice(0,4).forEach(p=>{
+      const l = document.createElement("span");
+      l.innerHTML = `<i style="background:${p.color}"></i>${p.name} · ${Math.round(p.coins/totalCoins*100)}%`;
+      legend.appendChild(l);
+    });
+  } else {
+    bar.innerHTML = '<span style="width:100%;background:var(--panel-2)"></span>';
+    legend.innerHTML = '<span style="color:var(--muted)">Add some activity to see where the coins go.</span>';
+  }
+
+  renderTiers(totalUsdCoins, parts, totalCoins);
+}
+
+function renderTiers(alaCarteUsd, parts, totalCoins){
+  // Which tier is smartest for this workload?
+  // Heuristic: compare the à-la-carte monthly coin spend against the flat subscription prices.
+  // Flat subscriptions only win once their fee undercuts pay-as-you-go metering.
+  let winner;
+  if(alaCarteUsd < 130) winner = "free";      // Free tier + top-up coins stays cheapest
+  else if(alaCarteUsd < 500) winner = "pro";  // Pro's flat $130 now beats metering
+  else winner = "unl";                        // Unlimited removes the meter
+
+  const tiersEl = document.getElementById("tiers");
+  tiersEl.innerHTML = "";
+  TIERS.forEach(t=>{
+    const el = document.createElement("div");
+    el.className = "tier"+(t.id===winner?" win":"");
+    el.innerHTML = `<span class="badge">${t.badge}</span>
+      <div><div class="tname">${t.name}${t.id===winner?' <span style="color:var(--good);font-size:12px">✓ best fit</span>':''}</div>
+      <div class="tdesc">${t.desc}</div></div>
+      <div class="tprice">${t.priceLbl}${t.price?'/mo':''}</div>`;
+    tiersEl.appendChild(el);
+  });
+
+  const v = document.getElementById("verdict");
+  if(totalCoins===0){
+    v.innerHTML = `Start free — spin up <b>1 site</b> and your first AI try at no cost. Add activity above to see when a paid tier starts paying for itself.`;
+  } else if(winner==="free"){
+    v.innerHTML = `Your month runs about <b>${usd(alaCarteUsd)}</b> in coins — light enough to stay on <b>Basic (Free)</b> and just top up DSM Coins as you go.`;
+  } else if(winner==="pro"){
+    const save = Math.max(0, alaCarteUsd-130);
+    v.innerHTML = `Metered coins would run <b>${usd(alaCarteUsd)}</b>. The flat <b>Pro ($130)</b> tier${save>0?` saves ~<b>${usd(save)}</b>`:` is the sweet spot`} and bundles 50 AI credits + a one-time SEO.`;
+  } else {
+    const save = Math.max(0, alaCarteUsd-500);
+    v.innerHTML = `At <b>${usd(alaCarteUsd)}</b>/mo of metered activity you're scaling hard — <b>Unlimited ($500)</b> removes the meter entirely${save>0?` and saves ~<b>${usd(save)}</b>`:''}.`;
+  }
+}
+
+// --- Interactions ---
+function setVal(id, val){
+  state[id] = Math.max(0, Math.round(val)||0);
+  const input = document.querySelector(`[data-input="${id}"]`);
+  if(input) input.value = state[id];
+  compute();
+}
+rowsEl.addEventListener("click", e=>{
+  const b = e.target.closest("button[data-act]");
+  if(!b) return;
+  const id = b.dataset.id;
+  setVal(id, state[id] + (b.dataset.act==="inc"?1:-1));
+});
+rowsEl.addEventListener("input", e=>{
+  const inp = e.target.closest("input[data-input]");
+  if(!inp) return;
+  setVal(inp.dataset.input, parseInt(inp.value,10));
+});
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  SERVICES.forEach(s=>setVal(s.id, s.def));
+});
+
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  let totalCoins=0; const lines=[];
+  SERVICES.forEach(s=>{const q=state[s.id]||0; if(q>0){const c=q*s.coin; totalCoins+=c; lines.push(`  • ${s.name} ×${q} = ${fmt(c)} coins`);}});
+  const txt = `Income Intensifier — DSM Coins plan\n`+
+    (lines.length?lines.join("\n"):"  (nothing selected)")+
+    `\n  ──────────────\n  Total: ${fmt(totalCoins)} coins ≈ ${usd(totalCoins*COIN_USD)}/month`;
+  try{ await navigator.clipboard.writeText(txt); }catch(e){ /* clipboard may be blocked */ }
+  const t=document.getElementById("toast"); t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1600);
+});
+
+compute();
+</script>
+</body>
+</html>
