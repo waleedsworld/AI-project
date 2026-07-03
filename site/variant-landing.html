@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-variant="a">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Income Intensifier — Concept Vault</title>
+<meta name="description" content="An AI-powered e-commerce concept: prompt in, storefront out. Riding on a DSM Coins credit economy." />
+<style>
+  :root{
+    --bg:#0b0d0b;
+    --bg-2:#111511;
+    --ink:#e9f0e6;
+    --ink-dim:#8b998a;
+    --line:#232a22;
+    --green:#5cf28a;
+    --green-deep:#1c3d29;
+    --gold:#f5c451;
+    --coin:#f5c451;
+    --shadow:0 24px 60px -20px rgba(0,0,0,.7);
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    --accent:var(--green);
+    --accent-soft:var(--green-deep);
+  }
+  /* Variant B recolors toward the "money / ledger" gold */
+  html[data-variant="b"]{
+    --accent:var(--gold);
+    --accent-soft:#3a2f0e;
+    --bg:#0c0a07;
+    --bg-2:#151007;
+    --line:#2b2411;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  body{
+    min-height:100vh;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(900px 500px at 82% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.010) 2px 3px);
+  }
+  /* grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/></svg>");
+    mix-blend-mode:overlay;
+  }
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---- top bar ---- */
+  header.bar{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .bar nav{display:flex;gap:22px;font-family:var(--mono);font-size:12.5px;color:var(--ink-dim);letter-spacing:.06em}
+  .bar nav a{color:inherit;text-decoration:none;transition:color .2s}
+  .bar nav a:hover{color:var(--accent)}
+  @media(max-width:640px){.bar nav{display:none}}
+
+  /* ---- hero shared ---- */
+  .hero{padding:76px 0 64px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+  h1{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:22px 0 20px}
+  .lede{color:var(--ink-dim);font-size:19px;max-width:52ch}
+  .lede b{color:var(--ink);font-weight:600}
+  .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .btn{font-family:var(--mono);font-size:13px;letter-spacing:.04em;text-decoration:none;padding:14px 22px;border-radius:2px;display:inline-flex;align-items:center;gap:10px;transition:transform .15s ease, box-shadow .2s, background .2s;border:1px solid transparent}
+  .btn-primary{background:var(--accent);color:#0a0d09;font-weight:700;box-shadow:0 0 0 rgba(0,0,0,0)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px color-mix(in srgb,var(--accent) 60%,transparent)}
+  .btn-ghost{border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---- terminal card (variant A hero) ---- */
+  .term{margin-top:8px;background:linear-gradient(180deg,var(--bg-2),#0a0d0a);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;font-family:var(--mono);font-size:13.5px}
+  .term-top{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-dim);font-size:12px}
+  .term-top i{width:11px;height:11px;border-radius:50%;background:#2c332b;display:inline-block}
+  .term-top i:nth-child(1){background:#e0605e}.term-top i:nth-child(2){background:#e9b750}.term-top i:nth-child(3){background:var(--green)}
+  .term-top span{margin-left:8px}
+  .term-body{padding:20px 18px 24px;line-height:1.85}
+  .term-body .p{color:var(--ink)}
+  .term-body .c{color:var(--accent)}
+  .term-body .muted{color:var(--ink-dim)}
+  .term-body .out{color:var(--ink);padding-left:16px;border-left:2px solid var(--accent-soft)}
+  .cursor{display:inline-block;width:9px;height:16px;background:var(--accent);vertical-align:-3px;margin-left:3px;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---- variant-specific layout ---- */
+  .layout-a{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .layout-b{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:stretch}
+  @media(max-width:860px){.layout-a,.layout-b{grid-template-columns:1fr;gap:34px}}
+
+  h1.size-a{font-size:clamp(38px,6vw,66px)}
+  h1.size-b{font-size:clamp(34px,5.2vw,58px)}
+  .accentword{color:var(--accent)}
+
+  /* ---- ledger card (variant B hero) ---- */
+  .ledger{background:linear-gradient(180deg,var(--bg-2),#0b0906);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:26px 24px;display:flex;flex-direction:column;gap:2px;font-family:var(--mono)}
+  .ledger h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between}
+  .ledger h4 .coin{color:var(--coin)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .row:last-of-type{border-bottom:none}
+  .row .k{color:var(--ink)}
+  .row .v{color:var(--coin);font-weight:700}
+  .row .v small{color:var(--ink-dim);font-weight:400;font-size:11px}
+  .ledger .total{margin-top:14px;padding-top:16px;border-top:2px solid var(--accent-soft);display:flex;justify-content:space-between;align-items:center}
+  .ledger .total .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+  .ledger .total .v{font-size:26px;color:var(--accent);font-weight:800}
+
+  /* ---- shared: pricing strip ---- */
+  .strip{margin:6px 0 0;padding:56px 0;border-top:1px solid var(--line)}
+  .strip h2{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:26px}
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:720px){.tiers{grid-template-columns:1fr}}
+  .tier{border:1px solid var(--line);border-radius:6px;padding:22px;background:var(--bg-2);transition:border-color .2s,transform .2s}
+  .tier:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .tier .name{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
+  .tier .price{font-size:34px;font-weight:800;margin:8px 0 2px;letter-spacing:-.02em}
+  .tier .price small{font-size:14px;color:var(--ink-dim);font-weight:500}
+  .tier .desc{color:var(--ink-dim);font-size:13.5px}
+  .tier.feat{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft) inset}
+  .tier.feat .price{color:var(--accent)}
+
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--ink-dim);font-family:var(--mono);font-size:12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+  footer a{color:var(--ink-dim);text-decoration:none}footer a:hover{color:var(--accent)}
+
+  /* ---- A/B switcher ---- */
+  .abswitch{position:fixed;z-index:5;right:18px;bottom:18px;display:flex;align-items:center;gap:0;font-family:var(--mono);font-size:12px;background:var(--bg-2);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+  .abswitch a{color:var(--ink-dim);text-decoration:none;padding:7px 15px;border-radius:999px;letter-spacing:.08em;transition:all .18s}
+  .abswitch a.on{background:var(--accent);color:#0a0d09;font-weight:700}
+  .abswitch .lbl{color:var(--ink-dim);padding:0 10px 0 12px;letter-spacing:.14em;font-size:10.5px;text-transform:uppercase}
+
+  /* variant visibility */
+  .only-a,.only-b{display:none}
+  html[data-variant="a"] .only-a{display:block}
+  html[data-variant="a"] .layout-a.only-a{display:grid}
+  html[data-variant="b"] .only-b{display:block}
+  html[data-variant="b"] .layout-b.only-b{display:grid}
+
+  /* staggered load-in */
+  .reveal{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+  .reveal.d1{animation-delay:.05s}.reveal.d2{animation-delay:.15s}.reveal.d3{animation-delay:.25s}.reveal.d4{animation-delay:.35s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1;transform:none}.cursor{animation:none}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="bar">
+      <div class="brand"><span class="dot"></span> Income&nbsp;Intensifier</div>
+      <nav>
+        <a href="../docs/product-vision.md">vision</a>
+        <a href="../docs/promo-video-script.md">script</a>
+        <a href="../docs/ad-design-notes.md">ad&nbsp;notes</a>
+        <a href="https://github.com/waleedsworld/AI-project">repo</a>
+      </nav>
+    </header>
+
+    <!-- ================= VARIANT A ================= -->
+    <section class="hero layout-a only-a">
+      <div>
+        <span class="eyebrow reveal d1">Concept Vault · v0</span>
+        <h1 class="size-a reveal d2">Prompt in.<br><span class="accentword">Storefront</span> out.</h1>
+        <p class="lede reveal d3">Type what you want to sell. The AI goes <b>trend-hunting</b>, sizes up the competition, predicts a <b>smart price</b>, and spins up a storefront — metered by a <b>DSM&nbsp;Coins</b> credit economy.</p>
+        <div class="cta reveal d4">
+          <a class="btn btn-primary" href="../docs/product-vision.md">▸ Read the concept</a>
+          <a class="btn btn-ghost" href="#pricing">See the numbers</a>
+        </div>
+      </div>
+      <div class="term reveal d3" aria-hidden="true">
+        <div class="term-top"><i></i><i></i><i></i><span>intensifier — prompt</span></div>
+        <div class="term-body">
+          <div><span class="c">$</span> <span class="p">sell "matcha whisk sets"</span><span class="cursor"></span></div>
+          <div class="muted">› analyzing TikTok + YouTube signal…</div>
+          <div class="out">trend: <span class="c">↑ 142%</span> / 30d · low giant-competition</div>
+          <div class="muted">› price predictor…</div>
+          <div class="out">suggested: <span class="c">$28.40</span> · margin 61%</div>
+          <div class="muted">› generating storefront (React)…</div>
+          <div class="out"><span class="c">✓ live</span> · SEO pass queued · 60 coins spent</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VARIANT B ================= -->
+    <section class="hero layout-b only-b">
+      <div style="display:flex;flex-direction:column;justify-content:center">
+        <span class="eyebrow reveal d1">The AI does the heavy lifting</span>
+        <h1 class="size-b reveal d2">Passive income,<br>minus the <span class="accentword">passive</span> part.</h1>
+        <p class="lede reveal d3">You bring one prompt. It brings the trend research, the competitor map, the pricing, and the store. You only pay — in <b>DSM&nbsp;Coins</b> — for the fancy stuff you actually run.</p>
+        <div class="cta reveal d4">
+          <a class="btn btn-primary" href="../docs/product-vision.md">◆ Claim your first 10 coins</a>
+          <a class="btn btn-ghost" href="#pricing">How coins work</a>
+        </div>
+      </div>
+      <div class="ledger reveal d3" aria-hidden="true">
+        <h4><span>DSM Coins · sample run</span><span class="coin">$5 = 10 ¢</span></h4>
+        <div class="row"><span class="k">Trend Analyzer</span><span class="v">60 <small>coins/run</small></span></div>
+        <div class="row"><span class="k">Competitor Analysis</span><span class="v">1 <small>coin</small></span></div>
+        <div class="row"><span class="k">Price Predictor</span><span class="v">2 <small>coins/cycle</small></span></div>
+        <div class="row"><span class="k">Website Creation</span><span class="v">+1 <small>site</small></span></div>
+        <div class="total"><span class="k">Free to start</span><span class="v">$0</span></div>
+      </div>
+    </section>
+
+    <!-- ================= SHARED PRICING ================= -->
+    <section class="strip" id="pricing">
+      <h2>Subscription tiers</h2>
+      <div class="tiers">
+        <div class="tier"><div class="name">Basic</div><div class="price">Free</div><div class="desc">10 products · 1 site · 1 AI try per cycle. Kick the tires, ship a store.</div></div>
+        <div class="tier feat"><div class="name">Pro</div><div class="price">$130</div><div class="desc">100 products · 5 sites · one-time SEO · 50 AI credits per cycle.</div></div>
+        <div class="tier"><div class="name">Unlimited</div><div class="price">$500</div><div class="desc">Everything uncapped — products, sites, SEO, prediction, credits.</div></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© Waleed Ajmal · concept work, please don't lift the pitch wholesale.</span>
+      <span>You're viewing variant <b id="vflag">A</b> — try <code>?variant=b</code></span>
+    </footer>
+  </div>
+
+  <!-- A/B switcher -->
+  <div class="abswitch" role="group" aria-label="Landing A/B variant">
+    <span class="lbl">Hero</span>
+    <a href="?variant=a" data-v="a">A</a>
+    <a href="?variant=b" data-v="b">B</a>
+  </div>
+
+<script>
+(function(){
+  // Resolve variant from ?variant= (persisted to sessionStorage as a nicety).
+  var params = new URLSearchParams(location.search);
+  var v = (params.get('variant')||'').toLowerCase();
+  if(v!=='a' && v!=='b'){
+    try{ v = sessionStorage.getItem('ii_variant') || 'a'; }catch(e){ v='a'; }
+  }
+  if(v!=='a' && v!=='b') v='a';
+  document.documentElement.setAttribute('data-variant', v);
+  try{ sessionStorage.setItem('ii_variant', v); }catch(e){}
+
+  // Reflect state in the switcher + footer flag.
+  document.querySelectorAll('.abswitch a').forEach(function(a){
+    a.classList.toggle('on', a.getAttribute('data-v')===v);
+  });
+  var flag = document.getElementById('vflag');
+  if(flag) flag.textContent = v.toUpperCase();
+  document.title = 'Income Intensifier — Concept Vault' + (v==='b' ? ' (B)' : '');
+})();
+</script>
+</body>
+</html>
