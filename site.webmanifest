@@ -1,0 +1,15 @@
+{
+  "name": "Income Intensifier — Concept Vault",
+  "short_name": "Income Intensifier",
+  "description": "Concept vault for Income Intensifier, an AI-powered e-commerce platform idea metered by a DSM Coins credit economy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b16",
+  "theme_color": "#6d5efc",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
